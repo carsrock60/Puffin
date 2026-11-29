@@ -89,26 +89,22 @@ function startBrowserDownload(url) {
   const link = document.createElement("a");
   link.href = url;
   link.download = "";
-  link.target = "_blank";
-  link.rel = "noopener";
   link.style.display = "none";
   document.body.append(link);
   link.click();
   link.remove();
 }
 
-function openReleasePage() {
-  const opened = window.open(PUFFIN_RELEASES_URL, "_blank");
-  if (opened) opened.opener = null;
-  else window.location.assign(PUFFIN_RELEASES_URL);
+function reportDownloadUnavailable(message) {
+  announce(message);
+  window.alert(message);
 }
 
 async function installForThisComputer(button) {
   if (button.disabled) return;
   const platform = detectPlatform({ platform: navigator.platform || "", userAgent: navigator.userAgent || "" });
   if (platform === "other") {
-    announce("Opening the Puffin desktop downloads page.");
-    openReleasePage();
+    reportDownloadUnavailable("Puffin desktop downloads are available for macOS and Windows. Open this page on a Mac or Windows computer to download the installer.");
     return;
   }
 
@@ -122,7 +118,8 @@ async function installForThisComputer(button) {
   if (platform === "mac" && !arch) {
     button.disabled = false;
     announce("Opening the Puffin downloads page so you can choose Apple silicon or Intel.");
-    openReleasePage();
+    const opened = window.open(PUFFIN_RELEASES_URL, "_blank", "noopener");
+    if (!opened) window.alert("We could not identify your Mac's processor. Please choose the Apple silicon or Intel installer on the Puffin Releases page.");
     return;
   }
 
@@ -135,7 +132,7 @@ async function installForThisComputer(button) {
     const release = await latestRelease();
     const asset = pickReleaseAsset(release.assets, { platform, arch });
     const url = releaseAssetUrl(asset);
-    if (!url) throw new Error("No installer is available for this computer yet.");
+    if (!url) throw new Error("No installer asset is attached to the latest release yet.");
     startBrowserDownload(url);
     const target = platform === "mac" ? (arch === "arm64" ? "Apple silicon Mac" : "Intel Mac") : "Windows";
     announce(`Downloading Puffin ${release.version ? `${release.version} ` : ""}for ${target}.`);
@@ -145,8 +142,7 @@ async function installForThisComputer(button) {
     }, 4000);
   } catch (error) {
     console.warn("Could not start the desktop installer download:", error);
-    announce("Opening the Puffin desktop downloads page.");
-    openReleasePage();
+    reportDownloadUnavailable("Puffin could not find an installer in the latest release. Please try again after the desktop release workflow finishes.");
   } finally {
     button.disabled = false;
     button.classList.remove("is-downloading");

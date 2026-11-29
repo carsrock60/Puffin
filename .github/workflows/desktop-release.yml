@@ -89,12 +89,20 @@ jobs:
 
   publish:
     name: Publish GitHub release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Download installers
         uses: actions/download-artifact@v4
         with:
@@ -102,5 +110,18 @@ jobs:
           merge-multiple: true
 
       - name: Publish release assets
+        shell: bash
         run: |
-          gh release create "$GITHUB_REF_NAME" artifacts/* --generate-notes --title "Puffin $GITHUB_REF_NAME" || gh release upload "$GITHUB_REF_NAME" artifacts/* --clobber
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            version="$(node -p "require('./desktop/package.json').version")"
+            tag="v$version"
+          fi
+
+          if [[ "$tag" != "v$(node -p "require('./desktop/package.json').version")" ]]; then
+            echo "Tag $tag does not match desktop/package.json version" >&2
+            exit 1
+          fi
+
+          gh release create "$tag" artifacts/* --generate-notes --title "Puffin $tag" || gh release upload "$tag" artifacts/* --clobber
