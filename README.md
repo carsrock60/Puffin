@@ -38,9 +38,9 @@ Puffin never uploads the full library or raw listening history. A recommendation
 
 ## Desktop app
 
-Puffin is available as a standalone desktop app for macOS (Apple silicon and Intel) and Windows (x64). The website remains available at [puffin-iota.vercel.app](https://puffin-iota.vercel.app), but downloads run only in the desktop app, on the computer itself.
+Puffin is available as a standalone desktop app for macOS (Apple silicon and Intel) and Windows (x64), and at [puffin-iota.vercel.app](https://puffin-iota.vercel.app). The website and the installed PWA are the same app: both send YouTube searches and downloads to a Raspberry Pi downloader service. The desktop app is identical in features, but runs its own download engine locally instead, so it needs no Pi.
 
-- **Nothing else is required.** The app bundles its FFmpeg engine and installs its own `yt-dlp` engine on first use. There is no downloader server, private network, extra hardware, or account to configure.
+- **Nothing else is required for desktop.** The app bundles its FFmpeg engine and installs its own `yt-dlp` engine on first use. There is no downloader server, Tailscale network, or extra hardware to configure. The website and PWA use the Pi address saved in Settings.
 - **A separate local library.** The desktop app stores media in its own application storage. A browser library is not imported automatically, so you can keep using the website without mixing the two libraries.
 - **Built-in updates.** Puffin checks GitHub Releases quietly after launch and every six hours. A small dot on the Settings icon signals an update without covering the main screen. The update panel can check, download an installer in-app on Windows, or open the release page on macOS.
 - **Laptop-only website button.** On laptop and desktop browsers, a download button sits to the left of the connectivity icon and picks the correct macOS or Windows installer. Phones and tablets do not see it, and the app hides it once it is already running.
@@ -49,18 +49,18 @@ Download the latest installer from [GitHub Releases](https://github.com/carsrock
 
 ## Download
 
-In the desktop app, users can paste a YouTube link or search YouTube without leaving Puffin. Search results show video thumbnails, titles, channels, and durations; selecting a result starts a download with a local progress display that can be cancelled at any time. Audio downloads preserve the source audio format when it is playable, with AAC in M4A as a compatibility fallback. Video downloads prefer H.264 video and AAC audio in MP4, and fall back to WebM when that is the only playable option. Available manual, automatic, and translated subtitles are saved with downloaded videos in the computer's preferred language when available, and can be toggled during playback.
+In the website, the installed PWA, and the desktop app, users can paste a YouTube link or search YouTube without leaving Puffin. Search results show video thumbnails, titles, channels, and durations; selecting a result starts a download with a progress display that can be cancelled at any time. Every download rule is shared; only the engine differs — the Pi for the website and PWA, the local engine for the desktop app. Audio downloads preserve the source audio format when it is playable, with AAC in M4A as a compatibility fallback. Video downloads prefer H.264 video and AAC audio in MP4, and fall back to WebM when that is the only playable option. Available manual, automatic, and translated subtitles are saved with downloaded videos in the computer's preferred language when available, and can be toggled during playback.
 
 Downloads are intended for public-domain videos or users' own videos. Users are trusted to download only content they are authorized to download.
 
 ### Download workflow
 
-1. The desktop app resolves the link or search with its bundled `yt-dlp` engine, downloading the engine on first use if it is not already present.
-2. `yt-dlp` downloads video, audio, and WebVTT subtitles into a private temporary folder. FFmpeg merges the selected streams into a playable container.
-3. The app verifies the video's actual height against the selected maximum, then streams the finished file over a private in-app protocol into Puffin's library.
-4. The temporary folder is removed after the library save succeeds. Interrupted downloads are cleaned up on the next launch.
+1. Puffin resolves the link or search with its configured engine: the Pi downloader for the website and PWA, or the desktop app's bundled `yt-dlp` (downloaded on first use).
+2. That engine downloads video, audio, and WebVTT subtitles into a private temporary folder. FFmpeg merges the selected streams into a playable container.
+3. Puffin verifies the video's actual height against the selected maximum, then streams the finished file into Puffin's library — over HTTPS from the Pi, or over a private in-app protocol from the desktop engine.
+4. The temporary folder is removed after the library save succeeds. Interrupted downloads are cleaned up automatically.
 
-The download engine runs entirely on the computer. Nothing is uploaded to Puffin, and no other device is contacted.
+The website and PWA talk to your Raspberry Pi over HTTPS through Tailscale. The desktop engine runs entirely on the computer. No Puffin server is involved in either case.
 
 ### Build and release
 

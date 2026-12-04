@@ -14,3 +14,7 @@ export function videoHeightLabel(height) {
 export function videoQualityLabel(value) {
   return videoHeightLabel(videoHeightForSliderValue(value));
 }
+
+export function piSupportsVideoQuality(health, height) {
+  return Array.isArray(health?.video_quality_options) && health.video_quality_options.includes(height);
+}

@@ -3,6 +3,7 @@ import { describeDownloadStage } from "./download-stage.js";
 import { formatBytes, guardReadyDownload, MediaCapacityError } from "./media-capacity.js";
 import { videoHeightForSliderValue, videoHeightLabel, videoQualityLabel } from "./video-quality.js";
 import { animateElement, MOTION_EASE } from "./motion.js";
+import { initializePiDownloader } from "./downloader-pi.js";
 
 function setStatus(element, message) {
   element.textContent = message;
@@ -157,14 +158,17 @@ function waitForJob(desktopDownloads, jobId, { signal, onStage }) {
 export function initializeDownloader() {
   const form = document.querySelector("#download-form");
   if (!form) return;
-  const desktopRequired = document.querySelector("#download-desktop-required");
+  form.hidden = false;
   const desktopDownloads = window.puffinDesktop?.downloads;
-  if (!desktopDownloads) {
-    form.hidden = true;
-    if (desktopRequired) desktopRequired.hidden = false;
+  if (desktopDownloads) {
+    initializeDesktopDownloader(form, desktopDownloads);
     return;
   }
-  form.hidden = false;
+  initializePiDownloader();
+}
+
+function initializeDesktopDownloader(form, desktopDownloads) {
+  const desktopRequired = document.querySelector("#download-desktop-required");
   if (desktopRequired) desktopRequired.hidden = true;
 
   const youtubeUrl = document.querySelector("#youtube-url");

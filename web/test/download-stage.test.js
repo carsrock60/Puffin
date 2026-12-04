@@ -20,6 +20,22 @@ test("each named stage has its own label and explanation", () => {
   assert.match(processing.detail, /Combining/);
 });
 
+test("the Pi engine gets Pi wording from the same stage map", () => {
+  const preparing = describeDownloadStage({ status: "queued", stage: "preparing", progress: 0, device: "pi" });
+  assert.equal(preparing.label, "Preparing download");
+  assert.match(preparing.detail, /Checking the Pi/);
+
+  const downloading = describeDownloadStage({ status: "downloading", stage: "downloading", progress: 0, device: "pi" });
+  assert.equal(downloading.label, "Downloading on the Pi");
+
+  const progress = describeDownloadStage({ status: "downloading", progress: 42.6, device: "pi" });
+  assert.equal(progress.label, "Downloading on the Pi · 43%");
+
+  const queued = describeDownloadStage({ status: "queued", device: "pi" });
+  assert.equal(queued.label, "Queued on the Pi");
+  assert.match(queued.detail, /Waiting for the Pi/);
+});
+
 test("a download with progress reports the percentage, speed, and remaining time", () => {
   const described = describeDownloadStage({ status: "downloading", stage: "downloading", progress: 42.6, speed: "1.2MiB/s", eta: "00:15" });
   assert.equal(described.label, "Downloading on this device · 43%");

@@ -202,13 +202,7 @@
 
           <section class="panel" id="download-panel" data-panel="download" aria-labelledby="download-title" hidden>
             <h1 id="download-title">Download</h1>
-            <div id="download-desktop-required" class="download-desktop-required" hidden>
-              <h2>Downloads run on your device</h2>
-              <p>The Puffin desktop app searches YouTube and downloads media directly on this computer with its built-in engine. No extra device or setup is required. Once a file is saved, it lives in your Puffin library just like imported media.</p>
-              <button class="primary-button desktop-install-action" type="button" data-install-desktop>Download Puffin for desktop</button>
-              <p id="download-install-hint" class="muted" hidden>Downloading Puffin is available on laptop and desktop computers. Your library and playlists still work on this device.</p>
-            </div>
-            <form id="download-form" class="download-form" hidden>
+            <form id="download-form" class="download-form">
               <div class="download-source-switch" role="group" aria-label="Choose download source">
                 <button id="download-source-link" class="is-selected" type="button" aria-pressed="true">Enter a link or search</button>
                 <button id="download-source-browse" type="button" aria-pressed="false">Browse YouTube</button>
@@ -712,6 +706,15 @@
             </section>
             <section data-settings-panel="downloads" hidden>
               <h2>Downloads</h2>
+              <div id="settings-download-web">
+                <p class="muted">Puffin uses your Raspberry Pi for YouTube search, downloads, and media conversion.</p>
+                <label class="form-field" for="settings-pi-address"><span>Pi HTTPS address</span>
+                  <input id="settings-pi-address" type="url" inputmode="url" placeholder="https://pi-name.tailnet.ts.net" autocomplete="url" />
+                </label>
+                <p class="muted settings-hint">Use the HTTPS address from Tailscale Serve. The Pi must allow this Puffin site in its CORS settings.</p>
+                <button id="settings-check-pi" class="secondary-button" type="button">Check Pi connection</button>
+                <p id="settings-pi-status" class="muted" role="status" aria-live="polite"></p>
+              </div>
               <div id="settings-download-desktop" data-desktop-only hidden>
                 <p class="muted">YouTube search, downloads, and conversion run on this computer. The Puffin app bundles its own downloader, so no other device or setup is required.</p>
                 <ul class="settings-dataflow settings-download-facts">
@@ -722,11 +725,6 @@
                   <button id="settings-clear-download-cache" class="secondary-button" type="button">Clear temporary files</button>
                 </div>
                 <p id="settings-download-status" class="muted" role="status" aria-live="polite"></p>
-              </div>
-              <div id="settings-download-web">
-                <p class="muted">Downloads run on the device itself in the Puffin desktop app. The website does not send media through a private server.</p>
-                <button class="primary-button desktop-install-action" type="button" data-install-desktop>Download Puffin for desktop</button>
-                <p class="muted settings-hint">Your current library, playlists, and listening history remain available in this browser. The desktop app keeps its own separate library.</p>
               </div>
             </section>
             <section data-settings-panel="updates" data-desktop-only hidden>
@@ -760,15 +758,15 @@
               <ul class="settings-dataflow">
                 <li><strong>Media, artwork, subtitles, and playlists</strong><span>Saved in this browser’s storage (IndexedDB). They are never uploaded to Puffin or synced to another device.</span></li>
                 <li><strong>Listening history and statistics</strong><span>Recently played, watch progress, play counts, and library totals stay in this browser. Discover sends only a compact seed profile, described below.</span></li>
-                <li><strong>Settings and API keys</strong><span>Your AcoustID key is saved in this browser only. Clearing site data erases it along with your library.</span></li>
+                <li><strong>Settings and API keys</strong><span>Your Pi address and AcoustID key are saved in this browser only. Clearing site data erases them along with your library.</span></li>
               </ul>
 
-              <h3>Downloads on this device</h3>
-              <p class="muted settings-dataflow-copy">In the Puffin desktop app, YouTube search and media downloads are performed by yt-dlp and FFmpeg running on your computer. Puffin sends the search phrase or video URL, the media type, the requested resolution, the subtitle language, and the audio formats the app can play only to YouTube. Media is written to a private temporary folder, copied into your Puffin library, and removed afterward. Everything stays on this computer.</p>
+              <h3>Downloads</h3>
+              <p class="muted settings-dataflow-copy">In the website and installed PWA, YouTube search and media downloads run on your Raspberry Pi. In the desktop app they run locally on your computer with yt-dlp and FFmpeg. Either way, Puffin sends the search phrase or video URL, the media type, the requested resolution, the subtitle language, and the audio formats the player supports only to the service doing the download. Media is written to a private temporary folder, copied into your Puffin library, and then removed, or it expires automatically. No Puffin server is involved.</p>
 
               <h3>Sent to other services</h3>
               <ul class="settings-dataflow">
-                <li><strong>YouTube</strong><span>Receives the search or video request directly from the Puffin desktop app. The website itself does not download media.</span></li>
+                <li><strong>YouTube</strong><span>Receives the search or video request from your Pi (website and PWA) or from the Puffin desktop app.</span></li>
                 <li><strong>Puffin’s discovery service</strong><span>Receives only a compact profile: up to 8 artist names, up to 2 track titles per artist, coarse play and library counts, and names to avoid. It never receives your media files, playlists, or raw listening history.</span></li>
                 <li><strong>Last.fm</strong><span>Receives an artist name or a seed track title from Puffin’s discovery service to find similar music. The project key stays on the server.</span></li>
                 <li><strong>Fanart.tv</strong><span>Receives a MusicBrainz artist ID from Puffin’s discovery service to find an artist photo. The project key stays on the server.</span></li>
@@ -797,7 +795,7 @@
               <ul class="about-puffin-features">
                 <li><strong>Your library stays yours.</strong><span>Media and playlists are stored in this device’s browser storage.</span></li>
                 <li><strong>Play offline.</strong><span>Once media is saved to your library, you can play it without an internet connection.</span></li>
-                <li><strong>On-device downloads.</strong><span>The desktop app searches YouTube and downloads media locally with its own downloader. No extra hardware or private server is needed.</span></li>
+                <li><strong>Downloads.</strong><span>The website and PWA download through your Raspberry Pi; the desktop app downloads locally with its own engine.</span></li>
               </ul>
               <p class="muted about-puffin-footer">Puffin is a personal project. Your library stays on each device and does not automatically sync between devices.</p>
             </section>
